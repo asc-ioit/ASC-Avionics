@@ -1,0 +1,77 @@
+#include <SD.h>
+#include <SPI.h>
+
+// SD card chip select pin (adjust if needed)
+const int chipSelect = 5;
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Initialize SD card
+  if (!SD.begin(chipSelect)) {
+    Serial.println("SD card initialization failed!");
+    // Continue anyway for Serial output
+  } else {
+    Serial.println("SD card initialized.");
+    
+    // Create/open CSV file and write header (only once)
+    File dataFile = SD.open("sensor_data.csv", FILE_WRITE);
+    if (dataFile) {
+      dataFile.println("Ax,Ay,Az,Gx,Gy,Gz,temp,pressure,altitude,lat,lon");
+      dataFile.close();
+      Serial.println("CSV header written.");
+    } else {
+      Serial.println("Error opening CSV file!");
+    }
+  }
+}
+
+void loop() {
+  // Define and assign zero values
+  float Ax = 0.0;
+  float Ay = 0.0;
+  float Az = 0.0;
+  float Gx = 0.0;
+  float Gy = 0.0;
+  float Gz = 0.0;
+  float temp = 0.0;
+  float pressure = 0.0;
+  float altitude = 0.0;
+  double lat = 0.0;
+  double lon = 0.0;
+
+  // Print formatted string to Serial
+  Serial.print("($ ");
+  Serial.print(Ax, 2); Serial.print(", ");
+  Serial.print(Ay, 2); Serial.print(", ");
+  Serial.print(Az, 2); Serial.print(", , ,");
+  Serial.print(Gx, 2); Serial.print(", ");
+  Serial.print(Gy, 2); Serial.print(", ");
+  Serial.print(Gz, 2); Serial.print(", ");
+  Serial.print(temp, 2); Serial.print(", ");
+  Serial.print(pressure, 2); Serial.print(", ");
+  Serial.print(altitude, 2); Serial.print(", ");
+  Serial.print(lat, 6); Serial.print(", ");
+  Serial.print(lon, 6); Serial.println(";)");
+
+  // Append data to CSV on SD card
+  if (SD.begin(chipSelect)) {
+    File dataFile = SD.open("sensor_data.csv", FILE_WRITE);
+    if (dataFile) {
+      dataFile.print(Ax, 2); dataFile.print(",");
+      dataFile.print(Ay, 2); dataFile.print(",");
+      dataFile.print(Az, 2); dataFile.print(",");
+      dataFile.print(Gx, 2); dataFile.print(",");
+      dataFile.print(Gy, 2); dataFile.print(",");
+      dataFile.print(Gz, 2); dataFile.print(",");
+      dataFile.print(temp, 2); dataFile.print(",");
+      dataFile.print(pressure, 2); dataFile.print(",");
+      dataFile.print(altitude, 2); dataFile.print(",");
+      dataFile.print(lat, 6); dataFile.print(",");
+      dataFile.println(lon, 6);
+      dataFile.close();
+    }
+  }
+
+  delay(500);
+}
